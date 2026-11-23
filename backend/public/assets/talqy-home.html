@@ -1,0 +1,406 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TALQY · Interview Studio</title>
+<style>
+  :root {
+    font-family: Inter, "Segoe UI", Arial, sans-serif;
+    color: #212039;
+    background: #faf9fe;
+    --purple: #624bc2;
+    --muted: #595970;
+    --line: #dedce9;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; scroll-padding-top: 88px; }
+  body { margin: 0; }
+  button, a { font: inherit; }
+  a { color: inherit; }
+  button, summary { cursor: pointer; }
+  :focus-visible { outline: 3px solid #8c68da; outline-offset: 4px; }
+  .wrap { width: min(1120px, 90%); margin-inline: auto; }
+  .site-header {
+    position: sticky; top: 0; z-index: 5;
+    background: #faf9fef5; border-bottom: 1px solid var(--line);
+  }
+  .bar, .brand, nav, .actions, .studio-top, footer .wrap {
+    display: flex; align-items: center;
+  }
+  .bar { min-height: 70px; justify-content: space-between; gap: 20px; }
+  .brand { gap: 9px; font-size: 22px; font-weight: 850; letter-spacing: .08em; text-decoration: none; }
+  .mark {
+    display: inline-flex; align-items: center; justify-content: center; gap: 3px;
+    width: 35px; height: 35px; border-radius: 11px; background: #29243f;
+  }
+  .mark i { width: 3px; height: 12px; background: #d9ceff; border-radius: 4px; }
+  .mark i:nth-child(2) { height: 21px; }
+  .mark i:nth-child(3) { height: 16px; }
+  nav { gap: clamp(12px, 3vw, 34px); }
+  nav a { position: relative; padding: 8px 0; font-size: 14px; font-weight: 650; text-decoration: none; }
+  nav a::after {
+    content: ""; position: absolute; inset: auto 0 1px; height: 2px;
+    background: var(--purple); transform: scaleX(0); transform-origin: left;
+    transition: transform .2s ease;
+  }
+  nav a:hover::after, nav a[aria-current]::after { transform: scaleX(1); }
+  .hero-bg { background: radial-gradient(ellipse at 80% 42%, #eae4fc, transparent 53%); }
+  .hero {
+    display: grid; grid-template-columns: 1.05fr 1fr; align-items: center;
+    gap: 7%; padding-block: clamp(44px, 7.5vw, 96px);
+  }
+  .eyebrow, .speaker {
+    color: #635099; font-size: 12px; letter-spacing: .14em;
+    font-weight: 750; text-transform: uppercase;
+  }
+  h1, h2, h3, p { margin: 0; }
+  h1 { font-size: clamp(45px, 5.7vw, 78px); line-height: 1.02; letter-spacing: -.065em; margin: 16px 0; }
+  h1 span { display: block; color: var(--purple); }
+  h2 { font-size: clamp(32px, 3.8vw, 50px); letter-spacing: -.05em; line-height: 1.1; }
+  h3 { font-size: 19px; letter-spacing: -.025em; }
+  p { color: var(--muted); line-height: 1.65; }
+  .intro { max-width: 44ch; font-size: 17px; }
+  .actions { flex-wrap: wrap; gap: 14px 20px; margin-top: 24px; }
+  .button {
+    display: inline-flex; justify-content: center; align-items: center;
+    background: var(--purple); color: white; border: 0; border-radius: 11px;
+    padding: 13px 18px; text-decoration: none; font-weight: 650;
+  }
+  .button:hover { background: #5039ac; }
+  .text-link { color: #53409d; font-weight: 650; text-underline-offset: 4px; }
+  .studio {
+    border: 1px solid #51496d; color: white; border-radius: 23px; padding: clamp(18px, 3vw, 28px);
+    background: radial-gradient(ellipse at 48% 27%, #50427e, #28253f 56%, #19192e);
+    box-shadow: 0 22px 55px #362b5526;
+  }
+  .studio-top { justify-content: space-between; gap: 10px; font-size: 14px; }
+  .studio-top small { color: #d2cce3; }
+  .orb {
+    position: relative; width: clamp(110px, 12vw, 155px); aspect-ratio: 1; margin: 25px auto;
+    border-radius: 50%; overflow: hidden;
+    background: radial-gradient(circle at 31% 22%, #f5f0ff, #c9b7ff 17%, #8b73db 42%, #55478d 65%, #231d42 96%);
+    box-shadow: 0 0 40px #ad93f34d, inset -8px -12px 22px #29214665;
+  }
+  .orbit { position: absolute; inset: -6%; animation: turn 18s linear infinite; }
+  .orbit:nth-child(2) { inset: 3%; animation-duration: 26s; animation-direction: reverse; }
+  .orbit:nth-child(3) { inset: 12%; animation-duration: 32s; animation-delay: -8s; }
+  .orbit::before {
+    content: ""; position: absolute; inset: 21% -4%;
+    border: 2px solid #ede2ffad; border-radius: 50%; transform: rotate(-33deg);
+  }
+  .prompt { background: #ffffff09; border: 1px solid #ffffff35; border-radius: 15px; padding: 18px; }
+  .speaker { color: #d1c6ff; }
+  .question { font-size: clamp(19px, 2vw, 25px); line-height: 1.35; font-weight: 550; margin: 9px 0; min-height: 2.7em; }
+  .wave { display: flex; gap: 3px; align-items: center; height: 35px; overflow: hidden; }
+  .wave i { width: 3px; flex: 0 0 3px; background: #bbaaff; border-radius: 3px; animation: pulse var(--speed) ease-in-out var(--delay) infinite alternate; }
+  .next { color: #e1d9ff; border: 0; border-bottom: 1px solid #9685bc; background: transparent; padding: 5px 0; margin-top: 12px; font-size: 14px; }
+  .next:hover { color: white; }
+  .band { border-top: 1px solid var(--line); padding-block: clamp(42px, 6vw, 76px); }
+  .section-head { margin-bottom: 26px; }
+  .feature-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  .feature {
+    padding: 24px; background: white; border: 1px solid var(--line); border-radius: 16px;
+    transition: transform .2s ease, box-shadow .2s ease;
+  }
+  .feature:hover { transform: translateY(-3px); box-shadow: 0 9px 24px #382d5410; }
+  .feature p { margin-top: 9px; }
+  .process { display: grid; grid-template-columns: .82fr 1.18fr; gap: 8%; align-items: start; }
+  details { border-bottom: 1px solid var(--line); padding: 17px 0; }
+  details:first-child { border-top: 1px solid var(--line); }
+  summary { font-size: 17px; font-weight: 650; padding: 3px 0; }
+  summary::marker { color: var(--purple); }
+  details p { margin: 9px 0 0 18px; max-width: 55ch; }
+  .about {
+    background: #28233e; color: white; border-radius: 22px;
+    padding: clamp(28px, 5vw, 58px); display: grid;
+    grid-template-columns: .8fr 1.2fr; align-items: center; gap: 8%;
+  }
+  .about p { color: #e0daed; font-size: 17px; }
+  footer { border-top: 1px solid var(--line); }
+  footer .wrap { justify-content: space-between; gap: 15px; padding-block: 22px; }
+  footer .brand { font-size: 17px; }
+  .enter { animation: enter .55s ease-out both; }
+  .in-view { animation: enter .5s ease-out both; }
+  @keyframes turn { to { transform: rotate(360deg); } }
+  @keyframes pulse { from { transform: scaleY(.28); } to { transform: scaleY(1); } }
+  @keyframes enter { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+  @media (max-width: 760px) {
+    .hero, .process, .about { grid-template-columns: 1fr; gap: 28px; }
+    .feature-grid { grid-template-columns: repeat(2, 1fr); }
+    .studio { width: 100%; max-width: 550px; }
+  }
+  @media (max-width: 520px) {
+    html { scroll-padding-top: 110px; }
+    .bar { align-items: flex-start; flex-direction: column; gap: 4px; padding-block: 10px 5px; }
+    nav { width: 100%; justify-content: space-between; }
+    .feature-grid { grid-template-columns: 1fr; }
+    .feature { padding: 19px; }
+    .question { min-height: 4em; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::after, *::before { animation: none !important; transition: none !important; }
+    .feature:hover { transform: none; }
+  }
+
+.bar { align-items:flex-start; flex-direction:column; gap:3px; padding-block:10px 5px }
+.bar nav {width:min(100%,540px);justify-content:space-between}
+.orb-stage {position:relative; display:grid; place-items:center; container-type:inline-size}
+.orb-stage .orb {margin-block:30px;width:min(38cqw,155px)}
+.word {position:absolute;color:#eee9ff;background:#37314f;border:1px solid #81729c;
+ border-radius:20px;padding:3px 9px;font-size:clamp(10px,3cqw,13px);letter-spacing:.025em;
+ animation:word-drift 5.5s ease-in-out infinite alternate}
+.word-a {left:1%;top:22%}.word-b {right:1%;top:42%;animation-delay:-3s}
+.word-c {left:4%;bottom:16%;animation-delay:-1.8s}
+@keyframes word-drift {from{transform:translateY(3px)}to{transform:translateY(-4px)}}
+@media(min-width:650px) and (max-width:760px){.hero{grid-template-columns:1fr 1fr;gap:4%}}
+@media(prefers-reduced-motion:reduce){.word{animation:none}}
+</style>
+<style>
+.talqy-word-row {
+  overflow: hidden;
+  margin: 0 0 16px;
+  direction: ltr;
+  mask-image: linear-gradient(90deg, transparent, black 5%, black 95%, transparent);
+}
+.talqy-word-track {
+  display: flex;
+  width: max-content;
+  animation: talqy-glide 17s linear infinite;
+}
+.talqy-word-group {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 12px;
+  padding-right: 12px;
+}
+.talqy-word-group span {
+  padding: 4px 14px;
+  border: 1px solid #968ab0;
+  border-radius: 99px;
+  background: #38344f;
+  color: #f1edff;
+  font: 600 14px/1.4 "Segoe UI", sans-serif;
+  white-space: nowrap;
+}
+@keyframes talqy-glide {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .home .preview .orb b { animation: talqy-turn 20s linear infinite; }
+  .home .preview .orb b:nth-child(2) { animation-direction: reverse; animation-duration: 27s; }
+  .home .preview .orb b:nth-child(3) { animation-delay: -8s; }
+  .home .preview .wave i { animation: talqy-pulse 1.2s ease-in-out infinite alternate; }
+  .home .preview .wave i:nth-child(3n) { animation-delay: -.8s; }
+  .home .preview .wave i:nth-child(3n + 1) { animation-delay: -.35s; }
+}
+@keyframes talqy-turn { from {transform: rotate(36deg)} to {transform: rotate(396deg)} }
+@keyframes talqy-pulse { from {transform: scaleY(.4)} to {transform: scaleY(1)} }
+@media (prefers-reduced-motion: reduce) {
+  .talqy-word-row { mask-image: none; }
+  .talqy-word-track { animation: none; width: 100%; justify-content: center; }
+  .talqy-word-group { padding: 0; gap: 6px; }
+  .talqy-word-group span { padding-inline: 7px; }
+  .talqy-word-track [aria-hidden="true"] { display: none; }
+}
+
+</style>
+
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap bar">
+    <a class="brand" href="#home" aria-label="TALQY home">
+      <span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>TALQY
+    </a>
+    <nav aria-label="Main navigation">
+      <a href="#home" aria-current="location">Home</a>
+      <a href="#features">Features</a>
+      <a href="#process">How it works</a>
+      <a href="#about">About</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section id="home" class="hero-bg" aria-labelledby="title">
+    <div class="wrap hero">
+      <div class="enter">
+        <div class="eyebrow">AI interview studio</div>
+        <h1 id="title">Your Next Interview.<span>Your Best Performance.</span></h1>
+        <p class="intro">Bring your résumé and a job description. Practice answering questions about your own experience, then see where your explanation could be clearer.</p>
+        <div class="actions">
+          <a class="button" href="https://talqyaiinterviewcoach.vercel.app/signup" target="_blank" rel="noopener">Start practicing</a>
+          <a class="text-link" href="#features">Explore features</a>
+        </div>
+      </div>
+
+      <div class="studio" aria-label="Interactive interview preview">
+        <div class="studio-top"><strong>Interview room</strong><small id="count">Sample 1 of 3</small></div>
+        <div class="orb-stage"><div class="orb" aria-hidden="true"><i class="orbit"></i><i class="orbit"></i><i class="orbit"></i></div></div>
+        <div class="prompt">
+          <span class="speaker">AI interviewer</span>
+          <div aria-live="polite" aria-atomic="true">
+            <h2 class="question enter" id="question">Walk me through a project decision you would make differently today.</h2>
+          </div>
+          <div class="wave" aria-hidden="true"></div>
+        </div>
+        <button class="next" id="next" type="button">Try another question</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="features" class="wrap band" aria-labelledby="features-title">
+    <div class="section-head"><h2 id="features-title">Inside your interview studio</h2></div>
+    <div class="feature-grid">
+      <article class="feature"><h3>Résumé & role analysis</h3><p>See which requirements your résumé already supports and which need a stronger example.</p></article>
+      <article class="feature"><h3>Personalized questions</h3><p>Rehearse the projects, skills, and decisions that matter for your target role.</p></article>
+      <article class="feature"><h3>Adaptive follow-ups</h3><p>Go one level deeper when the interviewer asks why you chose a method or how you checked the result.</p></article>
+      <article class="feature"><h3>Voice or text answers</h3><p>Practice speaking aloud or type your response. Review a voice transcript before submitting it.</p></article>
+      <article class="feature"><h3>Answer feedback</h3><p>Find the part of an answer that needs more detail and use a sample response to try it again.</p></article>
+      <article class="feature"><h3>Progress over time</h3><p>Return to completed interviews and compare your scores across practice sessions.</p></article>
+    </div>
+  </section>
+
+  <section id="process" class="wrap band process" aria-labelledby="process-title">
+    <h2 id="process-title">How it works</h2>
+    <div>
+      <details open><summary>Add your résumé and target role</summary><p>Upload your résumé and paste the job description. TALQY uses both to prepare a profile for that interview.</p></details>
+      <details><summary>Review your profile and choose settings</summary><p>Check the skills and gaps TALQY identified, then choose an interview difficulty that fits your experience.</p></details>
+      <details><summary>Practice one question at a time</summary><p>Read the prompt, answer by voice or text, and work through follow-up questions about your reasoning.</p></details>
+      <details><summary>Review your session</summary><p>Open your report, choose one answer to improve, and rehearse it again while the example is fresh.</p></details>
+    </div>
+  </section>
+
+  <section id="about" class="wrap band" aria-labelledby="about-title">
+    <div class="about">
+      <h2 id="about-title">About TALQY</h2>
+      <p>You may know your project inside out and still find it hard to explain under pressure. TALQY gives you a place to rehearse that conversation, from the first “walk me through it” to the follow-up about what you would do differently.</p>
+    </div>
+  </section>
+</main>
+
+<footer><div class="wrap"><a class="brand" href="#home">TALQY</a><a class="text-link" href="#home">Back to top</a></div></footer>
+
+<script>
+  const questions = [
+    "Walk me through a project decision you would make differently today.",
+    "Monthly sales fell by 12%. What would you check first, and why?",
+    "How would you explain your findings to someone who doesn’t work with data?"
+  ];
+  let questionIndex = 0;
+  document.querySelector("#next").addEventListener("click", () => {
+    questionIndex = (questionIndex + 1) % questions.length;
+    const previous = document.querySelector("#question");
+    const next = previous.cloneNode(false);
+    next.textContent = questions[questionIndex];
+    previous.replaceWith(next);
+    document.querySelector("#count").textContent = `Sample ${questionIndex + 1} of ${questions.length}`;
+  });
+
+  const wave = document.querySelector(".wave");
+  for (let i = 0; i < 48; i++) {
+    const bar = document.createElement("i");
+    const envelope = Math.sin(Math.PI * (i + 1) / 49);
+    bar.style.height = `${5 + 28 * envelope * Math.abs(Math.sin(i * .59))}px`;
+    bar.style.setProperty("--speed", `${.52 + (i % 5) * .12}s`);
+    bar.style.setProperty("--delay", `${-i * .135}s`);
+    wave.append(bar);
+  }
+
+  if ("IntersectionObserver" in window) {
+    const entrance = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("in-view");
+          entrance.unobserve(entry.target);
+        }
+      }
+    }, { threshold: .15 });
+    document.querySelectorAll(".section-head, .feature, .process h2, .about").forEach(el => entrance.observe(el));
+
+    const studio = document.querySelector(".studio");
+    const motion = new IntersectionObserver(([entry]) => {
+      studio.querySelectorAll(".orbit, .wave i, .word").forEach(el => {
+        el.style.animationPlayState = entry.isIntersecting ? "running" : "paused";
+      });
+    });
+    motion.observe(studio);
+  }
+
+  const links = [...document.querySelectorAll("nav a")];
+  const sections = links.map(link => document.querySelector(link.hash));
+  let scheduled = false;
+  function highlightSection() {
+    const boundary = document.querySelector(".site-header").offsetHeight + 55;
+    let active = sections[0];
+    for (const section of sections) {
+      if (section.getBoundingClientRect().top <= boundary) active = section;
+    }
+    if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 3) {
+      active = sections[sections.length - 1];
+    }
+    links.forEach(link => {
+      if (link.hash === "#" + active.id) link.setAttribute("aria-current", "location");
+      else link.removeAttribute("aria-current");
+    });
+    scheduled = false;
+  }
+  function scheduleHighlight() {
+    if (!scheduled) {
+      scheduled = true;
+      requestAnimationFrame(highlightSection);
+    }
+  }
+  addEventListener("scroll", scheduleHighlight, { passive: true });
+  addEventListener("resize", scheduleHighlight);
+  document.addEventListener("toggle", scheduleHighlight, true);
+  highlightSection();
+</script>
+<script>
+(() => {
+  const words = ["Clarity", "Confidence", "Focus"];
+  function addWordRow() {
+    const prompt = document.querySelector(".hero .studio .prompt, .home .hero .previewbody");
+    if (!prompt || prompt.previousElementSibling?.classList.contains("talqy-word-row")) return;
+    const row = document.createElement("div");
+    row.className = "talqy-word-row";
+    const track = document.createElement("div");
+    track.className = "talqy-word-track";
+    const group = document.createElement("div");
+    group.className = "talqy-word-group";
+    for (const word of words) {
+      const chip = document.createElement("span");
+      chip.textContent = word;
+      group.append(chip);
+    }
+    track.append(group);
+    row.append(track);
+    prompt.before(row);
+    function fitTrack() {
+      if (!row.isConnected) { observer.disconnect(); return; }
+      const unitWidth = group.getBoundingClientRect().width;
+      if (!unitWidth) return;
+      const count = 2 * Math.max(1, Math.ceil(row.clientWidth / unitWidth));
+      while (track.children.length > count) track.lastElementChild.remove();
+      while (track.children.length < count) {
+        const copy = group.cloneNode(true);
+        copy.setAttribute("aria-hidden", "true");
+        track.append(copy);
+      }
+    }
+    const observer = new ResizeObserver(fitTrack);
+    observer.observe(row);
+    fitTrack();
+  }
+  addWordRow();
+  new MutationObserver(addWordRow).observe(document.getElementById("root") || document.body,
+    { childList: true, subtree: true });
+})();
+
+</script>
+</body>
+</html>
