@@ -52,10 +52,13 @@ class Evaluation(BaseModel):
 
 
 def request(path, **kwargs):
-    key = os.getenv("AI_API_KEY")
+    groq_voice = path == "/audio/transcriptions" and bool(os.getenv("GROQ_API_KEY"))
+    key = os.getenv("GROQ_API_KEY" if groq_voice else "AI_API_KEY")
     if not key:
         raise HTTPException(503, "AI service needs a server-side API key.")
     url = os.getenv("AI_BASE_URL", "https://api.openai.com/v1").rstrip("/")
+    if groq_voice:
+        url = "https://api.groq.com/openai/v1"
     try:
         response = httpx.post(
             url + path, headers={"Authorization": f"Bearer {key}"}, timeout=90, **kwargs
@@ -63,6 +66,15 @@ def request(path, **kwargs):
         response.raise_for_status()
         return response.json()
     except (httpx.HTTPError, ValueError) as exc:
+        if groq_voice:
+            status = exc.response.status_code if isinstance(exc, httpx.HTTPStatusError) else None
+            message = {
+                401: "Groq rejected the voice API key. Check GROQ_API_KEY in Production.",
+                403: "Groq denied access to voice transcription for this key.",
+                429: "Groq voice quota reached. Wait before recording again.",
+                413: "The audio file is too large. Try a shorter answer.",
+            }.get(status, "Voice transcription failed. Check the Groq service and retry.")
+            raise HTTPException(502, message) from exc
         raise HTTPException(
             502,
             "AI service unavailable. Check provider settings, quota and connectivity, then retry.",
@@ -208,7 +220,7 @@ def transcribe(name, mime, blob):
     raw = request(
         "/audio/transcriptions",
         data={
-            "model": os.getenv("WHISPER_MODEL", "whisper-1"),
+            "model": "whisper-large-v3-turbo" if os.getenv("GROQ_API_KEY") else os.getenv("WHISPER_MODEL", "whisper-1"),
             "response_format": "verbose_json",
         },
         files={"file": (name, blob, mime)},
