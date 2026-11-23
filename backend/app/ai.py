@@ -105,11 +105,32 @@ def local_encoder():
     return SentenceTransformer("sentence-transformers/all-MiniLM-L6-v2")
 
 
+def gemini_text_vector(text):
+    model = os.getenv("EMBEDDING_MODEL", "gemini-embedding-001")
+    result = request(
+        "/embeddings",
+        json={"model": model, "input": text, "encoding_format": "float"},
+    )
+    rows = result.get("data") if isinstance(result, dict) else None
+    if not isinstance(rows, list) or len(rows) != 1 or not isinstance(rows[0], dict):
+        raise HTTPException(502, "Gemini did not return one embedding for the document.")
+    vector = rows[0].get("embedding")
+    if not isinstance(vector, list) or not vector or not all(
+        type(value) in (float, int) and math.isfinite(value) for value in vector
+    ):
+        raise HTTPException(502, "Gemini returned an empty or non-numeric embedding.")
+    return vector
+
+
 def similarity(left, right):
     texts = [left[:10000], right[:10000]]
     try:
         if os.getenv("EMBEDDINGS_MODE") == "local":
             a, b = local_encoder().encode(texts)
+        elif os.getenv("AI_BASE_URL", "").rstrip("/") == (
+            "https://generativelanguage.googleapis.com/v1beta/openai"
+        ):
+            a, b = (gemini_text_vector(text) for text in texts)
         else:
             data = request(
                 "/embeddings",
