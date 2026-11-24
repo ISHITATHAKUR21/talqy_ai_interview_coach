@@ -1,4 +1,11 @@
 <!doctype html><html lang="en"><head><script>
+  const accountPage = new URLSearchParams(window.location.search).get("account");
+if (
+  window.location.pathname === "/index.html" &&
+  (accountPage === "login" || accountPage === "signup")
+) {
+  window.history.replaceState(null, "", "/" + accountPage);
+}
   if (window.location.pathname === "/") {
     window.location.replace(
       "/assets/talqy-home.html" + window.location.search + window.location.hash
