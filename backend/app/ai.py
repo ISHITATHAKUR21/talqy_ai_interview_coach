@@ -4,6 +4,8 @@ import json
 import math
 import os
 import re
+import random
+import time
 from collections import Counter
 from functools import lru_cache
 from typing import Annotated, Literal
@@ -50,7 +52,38 @@ class Evaluation(BaseModel):
     topic: Line
     covered_skills: list[str]
 
+def post_with_chat_retry(path, url, **kwargs):
+    deadline = time.monotonic() + 90
 
+    for attempt in range(3):
+        remaining = deadline - time.monotonic()
+        response = httpx.post(url, timeout=max(0.1, remaining), **kwargs)
+
+        # Retry only chat calls, with at most three attempts in total.
+        if path != "/chat/completions" or attempt == 2:
+            return response
+
+        status = response.status_code
+        if status not in (429, 503):
+            return response
+
+        hint = response.headers.get("Retry-After")
+        if hint is not None:
+            # Only wait here when the provider gives a short delay in seconds.
+            if not hint.isascii() or not hint.isdigit() or len(hint) > 3:
+                return response
+            delay = int(hint)
+        elif status == 429:
+            # A daily quota may be exhausted. Immediate retries won't help.
+            return response
+        else:
+            delay = 0
+
+        delay = max(delay, 2 ** attempt) + random.uniform(0, 0.25)
+        if delay > 8 or time.monotonic() + delay + 1 >= deadline:
+            return response
+
+        time.sleep(delay)
 def request(path, **kwargs):
     groq_voice = path == "/audio/transcriptions" and bool(os.getenv("GROQ_API_KEY"))
     key = os.getenv("GROQ_API_KEY" if groq_voice else "AI_API_KEY")
@@ -60,9 +93,12 @@ def request(path, **kwargs):
     if groq_voice:
         url = "https://api.groq.com/openai/v1"
     try:
-        response = httpx.post(
-            url + path, headers={"Authorization": f"Bearer {key}"}, timeout=90, **kwargs
-        )
+        response = post_with_chat_retry(
+    path,
+    url + path,
+    headers={"Authorization": f"Bearer {key}"},
+    **kwargs,
+)
         response.raise_for_status()
         return response.json()
     except (httpx.HTTPError, ValueError) as exc:
