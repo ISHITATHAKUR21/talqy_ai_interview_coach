@@ -86,12 +86,19 @@ def post_with_chat_retry(path, url, **kwargs):
         time.sleep(delay)
 def request(path, **kwargs):
     groq_voice = path == "/audio/transcriptions" and bool(os.getenv("GROQ_API_KEY"))
-    key = os.getenv("GROQ_API_KEY" if groq_voice else "AI_API_KEY")
+
+    if groq_voice:
+        key = os.getenv("GROQ_API_KEY")
+        url = "https://api.groq.com/openai/v1"
+    elif path == "/chat/completions":
+        key = os.getenv("OPENROUTER_API_KEY")
+        url = "https://openrouter.ai/api/v1"
+    else:
+        key = os.getenv("AI_API_KEY")
+        url = os.getenv("AI_BASE_URL", "https://api.openai.com/v1").rstrip("/")
+
     if not key:
         raise HTTPException(503, "AI service needs a server-side API key.")
-    url = os.getenv("AI_BASE_URL", "https://api.openai.com/v1").rstrip("/")
-    if groq_voice:
-        url = "https://api.groq.com/openai/v1"
     try:
         response = post_with_chat_retry(
     path,
